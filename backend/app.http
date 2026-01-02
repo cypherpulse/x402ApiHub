@@ -1,0 +1,229 @@
+### x402 API Hub - Testing Endpoints
+### Base URL
+@baseUrl = http://localhost:3000
+
+### ============================================
+### FREE ENDPOINTS (No Payment Required)
+### ============================================
+
+### Health Check
+GET {{baseUrl}}/health
+
+###
+
+### API Information - Get details about available endpoints and pricing
+GET {{baseUrl}}/api/v2
+
+###
+
+### ============================================
+### PAID ENDPOINTS ($0.02 USDC via x402)
+### These will return 402 Payment Required without valid payment
+### ============================================
+
+### ============ COURSES ENDPOINTS ============
+
+### Get all courses with pagination
+GET {{baseUrl}}/api/v2/courses
+
+###
+
+### Get all courses - Page 2
+GET {{baseUrl}}/api/v2/courses?page=2&limit=10
+
+###
+
+### Get all courses grouped by category
+GET {{baseUrl}}/api/v2/courses/grouped
+
+###
+
+### Search courses by keyword
+GET {{baseUrl}}/api/v2/courses/search?q=python
+
+###
+
+### Search courses with pagination
+GET {{baseUrl}}/api/v2/courses/search?q=javascript&page=1&limit=5
+
+###
+
+### ============ CATEGORY-SPECIFIC COURSES ============
+
+### Development courses
+GET {{baseUrl}}/api/v2/courses/category/Development
+
+###
+
+### Business courses
+GET {{baseUrl}}/api/v2/courses/category/Business
+
+###
+
+### Finance & Accounting courses
+GET {{baseUrl}}/api/v2/courses/category/Finance
+
+###
+
+### IT & Software courses
+GET {{baseUrl}}/api/v2/courses/category/ITAndSoftware
+
+###
+
+### Office Productivity courses
+GET {{baseUrl}}/api/v2/courses/category/OfficeProductivity
+
+###
+
+### Personal Development courses
+GET {{baseUrl}}/api/v2/courses/category/PersonalDevelopment
+
+###
+
+### Design courses
+GET {{baseUrl}}/api/v2/courses/category/Design
+
+###
+
+### Marketing courses
+GET {{baseUrl}}/api/v2/courses/category/Marketing
+
+###
+
+### Lifestyle courses
+GET {{baseUrl}}/api/v2/courses/category/Lifestyle
+
+###
+
+### Photography & Video courses
+GET {{baseUrl}}/api/v2/courses/category/PhotographyVideography
+
+###
+
+### Health & Fitness courses
+GET {{baseUrl}}/api/v2/courses/category/HealthFitness
+
+###
+
+### Music courses
+GET {{baseUrl}}/api/v2/courses/category/Music
+
+###
+
+### Teaching & Academics courses
+GET {{baseUrl}}/api/v2/courses/category/TeachingAcademics
+
+###
+
+### ============ SINGLE COURSE ============
+
+### Get course by ID (example IDs)
+GET {{baseUrl}}/api/v2/courses/5644182
+
+###
+
+### Get another course by ID
+GET {{baseUrl}}/api/v2/courses/5643550
+
+###
+
+### Get Haskell course
+GET {{baseUrl}}/api/v2/courses/4252474
+
+###
+
+### ============ CATEGORIES ENDPOINTS ============
+
+### Get available categories with counts
+GET {{baseUrl}}/api/v2/categories
+
+###
+
+### Get distinct category names from MongoDB
+GET {{baseUrl}}/api/v2/categories/distinct
+
+###
+
+### Get category statistics (count per category)
+GET {{baseUrl}}/api/v2/categories/stats
+
+###
+
+### ============================================
+### PAID ENDPOINTS WITH PAYMENT HEADER
+### Use these after generating a valid payment signature
+### ============================================
+
+### Get All Courses with Payment
+### Replace YOUR_PAYMENT_SIGNATURE with Base64-encoded payment payload
+GET {{baseUrl}}/api/v2/courses
+PAYMENT-SIGNATURE: YOUR_BASE64_ENCODED_PAYMENT_SIGNATURE
+
+###
+
+### Get Courses by Category with Payment
+GET {{baseUrl}}/api/v2/courses/category/Development
+PAYMENT-SIGNATURE: YOUR_BASE64_ENCODED_PAYMENT_SIGNATURE
+
+###
+
+### Get Course by ID with Payment
+GET {{baseUrl}}/api/v2/courses/5644182
+PAYMENT-SIGNATURE: YOUR_BASE64_ENCODED_PAYMENT_SIGNATURE
+
+###
+
+### ============================================
+### EXPECTED 402 PAYMENT REQUIRED RESPONSE
+### ============================================
+### 
+### When calling paid endpoints without payment, you'll receive:
+### 
+### HTTP/1.1 402 Payment Required
+### Content-Type: application/json
+### x402-version: 2
+### 
+### Response body contains payment requirements:
+### {
+###   "error": "Payment Required",
+###   "accepts": [{
+###     "scheme": "exact",
+###     "network": "eip155:84532",
+###     "price": "$0.02",
+###     "payTo": "0x...",
+###     "validUntil": "...",
+###     "nonce": "..."
+###   }],
+###   "description": "Access to Udemy coupon codes and course details",
+###   "mimeType": "application/json"
+### }
+###
+
+### ============================================
+### CLIENT USAGE EXAMPLE (TypeScript/JavaScript)
+### ============================================
+### 
+### import { x402Client, wrapAxiosWithPayment } from "@x402/axios";
+### import { registerExactEvmScheme } from "@x402/evm/exact/client";
+### import { privateKeyToAccount } from "viem/accounts";
+### import axios from "axios";
+### 
+### // Setup signer with your private key (with USDC on Base Sepolia)
+### const signer = privateKeyToAccount(process.env.PRIVATE_KEY as `0x${string}`);
+### 
+### // Create x402 client and register EVM scheme
+### const client = new x402Client();
+### registerExactEvmScheme(client, { signer });
+### 
+### // Wrap axios with payment handling
+### const api = wrapAxiosWithPayment(
+###   axios.create({ baseURL: "http://localhost:3000" }),
+###   client
+### );
+### 
+### // Make paid requests - payments handled automatically!
+### const courses = await api.get("/api/v2/courses");
+### const categories = await api.get("/api/v2/categories/stats");
+### const pythonCourses = await api.get("/api/v2/courses/search?q=python");
+### 
+### ============================================
